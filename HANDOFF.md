@@ -1,6 +1,6 @@
 # Premiere — HANDOFF
 
-Raiz do repositório `noevfx/Premiere` (git próprio). Dois produtos: **Premiere Toolkit** (painel UXP) e **Premiere MCP** (ponte para agentes de IA). Regras gerais: `D:\.IA agents\global\AGENTS.md`, `PR_PATTERNS.md` e `RELEASES.md`.
+Raiz do repositório `noevfx/Premiere` (git próprio). Dois produtos independentes no mesmo repositório: **Premiere Toolkit** (painel UXP) e **Premiere MCP** (ponte CEP + servidor Node.js para agentes de IA). Regras gerais: `D:\.IA agents\global\AGENTS.md`, `PR_PATTERNS.md` e `RELEASES.md`.
 
 ## Mapa
 
@@ -8,26 +8,38 @@ Raiz do repositório `noevfx/Premiere` (git próprio). Dois produtos: **Premiere
 Premiere\
 ├─ Premiere Toolkit\   plugin\ (painel UXP), install\ (Windows/Mac), test\, tools\pack.mjs
 ├─ mcp\                server\ (Node.js, premiere-bridge), cep-panel\, skill\, PC\ e MAC\ (instaladores), build_zip.py
-├─ release\<Produto>\vX.Y.Z\   pacotes de cada versão, em ordem crescente
+├─ release\<Produto>\vX.Y.Z\   pacotes de cada versão, em ordem crescente (imutáveis após publicar)
 ├─ CHANGELOG.md  HANDOFF.md  README.md  VERSIONING.md  AGENTS.md  CLAUDE.md
 ```
 
-## Build e empacotamento
+## Onde atualizar a versão (obrigatório antes de empacotar)
 
-- Toolkit: `node "Premiere Toolkit/tools/pack.mjs"` → `release/Premiere Toolkit/v<manifest>/` (zips Windows e Mac). A versão vem de `plugin/manifest.json`.
-- MCP: `python mcp/build_zip.py` → `release/Premiere MCP/v<package.json>/Premiere_MCP_<versão>.zip`. A versão vem de `mcp/server/package.json`.
-- **Nunca rodar o empacotador de uma versão já publicada**: os zips carregam data/hora e mudam de conteúdo; correção vira nova versão.
+- **Premiere Toolkit:**
+  1. `Premiere Toolkit/plugin/manifest.json` (`version`)
+  2. `Premiere Toolkit/plugin/src/05-env.js` (`PT.VERSION`)
+  3. `Premiere Toolkit/plugin/index.html` (`#verNum` inicial no rodapé)
+  4. `Premiere Toolkit/README.md`, `README.md` e `CHANGELOG.md` na raiz
+  5. Rodar `node "Premiere Toolkit/tools/pack.mjs"` → gera os dois zips em `release/Premiere Toolkit/v<versão>/`. **Nota:** `install.ps1` só chama `pack.mjs` quando executado no layout de dev e se os zips da versão ainda não existirem, preservando zips já gerados.
+- **Premiere MCP:**
+  1. `mcp/cep-panel/CSXS/manifest.xml` (`ExtensionBundleVersion` e `<Extension Version=...>`)
+  2. `mcp/cep-panel/jsx/host.jsx` (`// Version:` e `PRMCP_VERSION`)
+  3. `mcp/server/package.json` + `mcp/server/package-lock.json` (`version`)
+  4. `mcp/server/index.js` (`version` em `McpServer`)
+  5. `mcp/README.md`, `README.md` e `CHANGELOG.md` na raiz
+  6. Rodar `python mcp/build_zip.py` → gera `release/Premiere MCP/v<versão>/Premiere_MCP_<versão>.zip`.
 
-## Instalação para teste
+## Auto-atualização via GitHub Releases (`v1.0.2+`)
 
-- Toolkit: `Premiere Toolkit/install/Install_Premiere_Toolkit.bat` (ou `.command` no Mac).
-- MCP: servidor instalado em `%APPDATA%\prmcp\server\index.js` (é o que o Claude Code usa, server `premiere-bridge`) e painel em `%APPDATA%\Adobe\CEP\extensions\com.prmcp.bridge`. A cópia instalada é independente da fonte: depois de editar a fonte, reinstalar.
+Como os dois produtos dividem o repositório `noevfx/Premiere`, `/releases/latest` do GitHub retornaria apenas o último produto lançado. Por isso os dois atualizadores consultam `https://api.github.com/repos/noevfx/Premiere/releases?per_page=20` e filtram pelo prefixo da tag:
+- **Premiere Toolkit:** tags `premiere-toolkit-vX.Y.Z`, assets `Premiere Toolkit X.Y.Z (Windows).zip` e `Premiere Toolkit X.Y.Z (Mac).zip`. Confere SHA-256 via `asset.digest` ou linha `<sha256>  <nome-do-zip>` no corpo da release. No Windows baixa e aplica via `helpers/ppro-uia.ps1` (`check-update` / `self-update`); no macOS extrai os arquivos stored do ZIP direto via UXP `localFileSystem` e atualiza `PluginsInfo/v1/premierepro.json`.
+- **Premiere MCP:** tags `premiere-mcp-vX.Y.Z`, asset `Premiere_MCP_X.Y.Z.zip`. Confere SHA-256, executa o instalador da plataforma (`PC/install.ps1 -Target All` ou `MAC/install.sh all`), fecha o servidor HTTP local na porta `47300`, reavalia `jsx/host.jsx` e executa `location.reload()` no painel CEP sem precisar reiniciar o Premiere.
 
-## Como lançar uma versão
+## Instalação local e armadilhas
 
-Seguir `D:\.IA agents\global\RELEASES.md`: backup em `_backups\` → bump (manifest.json / package.json) e `CHANGELOG.md` → empacotar → commit → publicar e espelhar no Drive. Atualizar também a tag (`premiere-toolkit-vX.Y.Z`, `premiere-mcp-vX.Y.Z`).
+- **Toolkit (UXP):** copia para `%APPDATA%\Adobe\UXP\Plugins\External\com.noevfx.premieretoolkit_<versão>` (macOS: `~/Library/Application Support/Adobe/UXP/Plugins/External/...`) e registra em `PluginsInfo\v1\premierepro.json`. **Nunca usar UPIA** (está falhando nas builds atuais da Creative Cloud) e nunca usar `<button>` nativo nem `gap` em flexbox no CSS do UXP.
+- **MCP (CEP + Node):** copia o painel direto para `%APPDATA%\Adobe\CEP\extensions\com.prmcp.bridge` + ativa `PlayerDebugMode = 1` (`CSXS.9`..`CSXS.16`), e instala o servidor em `%APPDATA%\prmcp\server\index.js` (`npm ci` só roda quando o hash do `package-lock.json` muda).
+- **Git:** um commit separado por produto no mesmo repositório (`feat:` / `fix:` / `release:` em português), sem misturar `Premiere Toolkit` e `mcp` no mesmo commit.
 
-## Estado (2026-10-25)
+## Estado (2026-12-04)
 
-- Reorganizado em 2026-10-25 (ver `CHANGELOG.md`). Ainda nada foi enviado ao GitHub: os repositórios `noevfx/...` serão criados e enviados só com ordem do Eduardo ("pode subir pro git").
-- Armadilhas de scripting do Premiere (cores em int64, ordem do `addVideoEffect`, índice do QE, salvar trava) estão em `PR_PATTERNS.md` e na memória do agente.
+- **Premiere Toolkit `1.0.2`** e **Premiere MCP `1.0.2`** com visual azul-escuro `.Labs` e auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.

@@ -4,8 +4,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Instruções de agentes ficam só no computador
+# Instruções de agentes e backups locais ficam só no computador
 AGENTS.md
 CLAUDE.md
 .clinerules
 .agents/
+/_backups/
+/_Arquivo/

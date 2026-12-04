@@ -1,15 +1,36 @@
 // PR MCP Bridge - panel side. Serves POST /run on 127.0.0.1 and forwards the
-// ExtendScript to Premiere, but only when the x-prmcp-token header matches the
-// token in %APPDATA%\prmcp\token (created here on first run, user-only folder).
+// ExtendScript to Premiere, when x-prmcp-token matches %APPDATA%\prmcp\token.
+// Includes automatic self-update from GitHub Releases (noevfx/Premiere).
 (function () {
-  var http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+  var http = require("http");
+  var https = require("https");
+  var fs = require("fs");
+  var path = require("path");
+  var os = require("os");
+  var crypto = require("crypto");
+  var cp = require("child_process");
 
   var PORT = 47300;
-  var DIR = process.platform === "win32" ? path.join(process.env.APPDATA, "prmcp")
-    : path.join(require("os").homedir(), "Library", "Application Support", "prmcp");
+  var PANEL_VERSION = "1.0.2";
+  var WIN = process.platform === "win32";
+  var DIR = WIN
+    ? path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "prmcp")
+    : path.join(os.homedir(), "Library", "Application Support", "prmcp");
   var TOKEN_FILE = path.join(DIR, "token");
 
-  var stateEl = document.getElementById("state"), logEl = document.getElementById("log");
+  var REPO_API = "https://api.github.com/repos/noevfx/Premiere/releases?per_page=20";
+  var ASSET_RE = /^https:\/\/github\.com\/noevfx\/Premiere\/releases\/download\/premiere-mcp-v\d+\.\d+\.\d+\/Premiere_MCP_\d+\.\d+\.\d+\.zip$/i;
+
+  var stateEl = document.getElementById("state");
+  var stateTxt = document.getElementById("stateTxt");
+  var logEl = document.getElementById("log");
+  var verEl = document.getElementById("ver");
+  var updBtn = document.getElementById("updBtn");
+  var updBox = document.getElementById("updBox");
+  var updTxt = document.getElementById("updTxt");
+  var updMini = document.getElementById("updMini");
+  var bUpd = document.getElementById("bUpd");
+
   function log(msg, cls) {
     var d = document.createElement("div");
     if (cls) d.className = cls;
@@ -17,10 +38,16 @@
     logEl.insertBefore(d, logEl.firstChild);
     while (logEl.childNodes.length > 60) logEl.removeChild(logEl.lastChild);
   }
-  function setState(t, c) { stateEl.textContent = t; stateEl.className = c || ""; }
+
+  function setState(t, c) {
+    if (stateTxt) stateTxt.textContent = t;
+    stateEl.className = c || "";
+  }
 
   fs.mkdirSync(DIR, { recursive: true });
-  if (!fs.existsSync(TOKEN_FILE)) fs.writeFileSync(TOKEN_FILE, crypto.randomBytes(32).toString("hex"), "utf-8");
+  if (!fs.existsSync(TOKEN_FILE)) {
+    fs.writeFileSync(TOKEN_FILE, crypto.randomBytes(32).toString("hex"), "utf-8");
+  }
   var token = Buffer.from(fs.readFileSync(TOKEN_FILE, "utf-8").trim());
 
   function tokenOk(header) {
@@ -34,8 +61,11 @@
     var job = chain.then(function () {
       return new Promise(function (resolve) {
         window.__adobe_cep__.evalScript("prmcp_run(" + JSON.stringify(code) + ")", function (res) {
-          try { resolve(JSON.parse(res)); }
-          catch (e) { resolve({ success: false, data: null, error: "Resposta invalida do Premiere: " + res }); }
+          try {
+            resolve(JSON.parse(res));
+          } catch (e) {
+            resolve({ success: false, data: null, error: "Resposta invalida do Premiere: " + res });
+          }
         });
       });
     });
@@ -69,11 +99,230 @@
     });
   });
 
-  window.__adobe_cep__.evalScript("PRMCP_VERSION", function (v) { document.getElementById("ver").textContent = "v" + v; });
+  var currentVer = PANEL_VERSION;
+  if (verEl) verEl.textContent = "v" + currentVer;
+  try {
+    window.__adobe_cep__.evalScript("PRMCP_VERSION", function (v) {
+      if (v && /^\d+\.\d+\.\d+$/.test(v)) {
+        currentVer = v;
+        if (verEl) verEl.textContent = "v" + v;
+      }
+    });
+  } catch (e) {}
 
   server.on("error", function (e) { setState("erro: " + e.message, "err"); });
   server.listen(PORT, "127.0.0.1", function () {
     setState("aguardando", "ok");
     log("ouvindo 127.0.0.1:" + PORT);
   });
+
+  // ---------------- auto-atualizacao (GitHub Releases) ----------------
+  function cmpVer(a, b) {
+    var x = (String(a || "").match(/\d+/g) || []).map(Number);
+    var y = (String(b || "").match(/\d+/g) || []).map(Number);
+    for (var i = 0; i < 3; i++) {
+      if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    }
+    return 0;
+  }
+
+  function httpsGetBuffer(url, maxBytes, hops) {
+    hops = hops || 0;
+    return new Promise(function (resolve, reject) {
+      if (hops > 5) return reject(new Error("muitos redirecionamentos"));
+      var req = https.get(url, {
+        headers: {
+          "User-Agent": "NoeVFX-PRMCPBridge/" + currentVer,
+          "Accept": url.indexOf("api.github.com") !== -1 ? "application/vnd.github+json" : "*/*"
+        },
+        timeout: 45000
+      }, function (res) {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          return resolve(httpsGetBuffer(res.headers.location, maxBytes, hops + 1));
+        }
+        if (res.statusCode !== 200) {
+          res.resume();
+          return reject(new Error("HTTP " + res.statusCode));
+        }
+        var chunks = [];
+        var total = 0;
+        res.on("data", function (c) {
+          total += c.length;
+          if (total > (maxBytes || 60 * 1024 * 1024)) {
+            req.destroy();
+            reject(new Error("pacote grande demais"));
+            return;
+          }
+          chunks.push(c);
+        });
+        res.on("end", function () { resolve(Buffer.concat(chunks)); });
+      });
+      req.on("timeout", function () { req.destroy(); reject(new Error("tempo esgotado")); });
+      req.on("error", reject);
+    });
+  }
+
+  function parseMcpReleases(releases, cur) {
+    if (!Array.isArray(releases)) return null;
+    var bestVer = null;
+    var bestRel = null;
+    for (var i = 0; i < releases.length; i++) {
+      var rel = releases[i];
+      if (!rel || rel.draft || rel.prerelease) continue;
+      var tm = String(rel.tag_name || "").match(/^premiere-mcp-v(\d+\.\d+\.\d+)$/i);
+      if (!tm) continue;
+      if (!bestVer || cmpVer(tm[1], bestVer) > 0) {
+        bestVer = tm[1];
+        bestRel = rel;
+      }
+    }
+    if (!bestVer || !bestRel) return { newer: false, current: cur, latest: cur };
+    var newer = cmpVer(bestVer, cur) > 0;
+    var wantName = "Premiere_MCP_" + bestVer + ".zip";
+    var asset = (bestRel.assets || []).filter(function (a) { return a && a.name === wantName; })[0];
+    var url = asset ? String(asset.browser_download_url || "") : "";
+    var sha = asset ? String(asset.digest || "").toLowerCase().replace(/^sha256:/, "") : "";
+    if (!/^[0-9a-f]{64}$/.test(sha)) {
+      var lines = String(bestRel.body || "").split(/\r?\n/);
+      for (var k = 0; k < lines.length; k++) {
+        if (lines[k].indexOf(wantName) !== -1) {
+          var hm = lines[k].match(/\b([0-9a-fA-F]{64})\b/);
+          if (hm) { sha = hm[1].toLowerCase(); break; }
+        }
+      }
+    }
+    return {
+      newer: newer,
+      current: cur,
+      latest: bestVer,
+      asset: url,
+      sha256: sha,
+      canApply: newer && !!asset && ASSET_RE.test(url) && /^[0-9a-f]{64}$/.test(sha)
+    };
+  }
+
+  var updInfo = null;
+  var updBusy = false;
+
+  function checkUpdates(manual) {
+    if (updBusy) return;
+    if (manual) log("verificando atualizacoes no GitHub...", "busy");
+    httpsGetBuffer(REPO_API, 4 * 1024 * 1024)
+      .then(function (buf) {
+        var data = JSON.parse(buf.toString("utf8"));
+        var info = parseMcpReleases(data, currentVer);
+        if (!info) throw new Error("resposta invalida");
+        updInfo = info;
+        if (info.newer && info.canApply) {
+          updTxt.textContent = "Nova versao v" + info.latest + " disponivel";
+          updMini.textContent = "";
+          bUpd.classList.remove("oculto");
+          updBtn.classList.remove("oculto");
+          updBtn.title = "Nova versao v" + info.latest + " disponivel";
+          updBox.classList.remove("oculto");
+          if (manual) log("nova versao disponivel: v" + info.latest, "ok");
+        } else if (manual) {
+          log("voce ja esta na versao mais recente (v" + currentVer + ")", "ok");
+        }
+      })
+      .catch(function (e) {
+        if (manual) log("falha ao verificar atualizacoes: " + e.message, "err");
+      });
+  }
+
+  function applyUpdate() {
+    if (updBusy || !updInfo || !updInfo.canApply) return;
+    updBusy = true;
+    bUpd.disabled = true;
+    bUpd.textContent = "Atualizando...";
+    updMini.textContent = "Baixando pacote e conferindo SHA-256...";
+    log("baixando Premiere MCP v" + updInfo.latest + "...", "busy");
+
+    var stamp = crypto.randomBytes(4).toString("hex");
+    var zipPath = path.join(os.tmpdir(), "prmcp_upd_" + updInfo.latest + "_" + stamp + ".zip");
+    var extDir = path.join(os.tmpdir(), "prmcp_upd_" + updInfo.latest + "_" + stamp);
+
+    function cleanTmp() {
+      try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (e) {}
+      try { if (fs.existsSync(extDir)) fs.rmSync(extDir, { recursive: true, force: true }); } catch (e) {}
+    }
+
+    httpsGetBuffer(updInfo.asset, 50 * 1024 * 1024)
+      .then(function (buf) {
+        var gotSha = crypto.createHash("sha256").update(buf).digest("hex").toLowerCase();
+        if (gotSha !== updInfo.sha256) {
+          throw new Error("SHA-256 nao confere — nada foi alterado");
+        }
+        fs.writeFileSync(zipPath, buf);
+        fs.mkdirSync(extDir, { recursive: true });
+        updMini.textContent = "Instalando painel, servidor e skill...";
+
+        return new Promise(function (resolve, reject) {
+          var env = Object.assign({}, process.env);
+          var extraPaths = WIN
+            ? [path.dirname(process.execPath), "C:\\Program Files\\nodejs"]
+            : [path.dirname(process.execPath), "/opt/homebrew/bin", "/usr/local/bin"];
+          env.PATH = extraPaths.concat([env.PATH || ""]).join(WIN ? ";" : ":");
+
+          var cmd, args;
+          if (WIN) {
+            var psCmd =
+              "Expand-Archive -LiteralPath '" + zipPath.replace(/'/g, "''") + "' -DestinationPath '" + extDir.replace(/'/g, "''") + "' -Force; " +
+              "$inst = Join-Path '" + extDir.replace(/'/g, "''") + "' 'Premiere_MCP_" + updInfo.latest + "\\PC\\install.ps1'; " +
+              "& $inst";
+            cmd = "powershell.exe";
+            args = ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psCmd];
+          } else {
+            var shCmd =
+              'unzip -q "' + zipPath + '" -d "' + extDir + '" && ' +
+              'bash "' + extDir + '/Premiere_MCP_' + updInfo.latest + '/MAC/install.sh"';
+            cmd = "/bin/bash";
+            args = ["-c", shCmd];
+          }
+
+          var proc = cp.spawn(cmd, args, { windowsHide: true, env: env });
+          var errOut = "";
+          proc.stderr.on("data", function (d) { errOut += d.toString("utf8"); });
+          proc.on("error", reject);
+          proc.on("close", function (code) {
+            if (code === 0) resolve();
+            else reject(new Error((errOut.trim() || ("instalador saiu com codigo " + code)).slice(0, 160)));
+          });
+        });
+      })
+      .then(function () {
+        cleanTmp();
+        log("atualizado para v" + updInfo.latest + " — recarregando painel...", "ok");
+        updTxt.textContent = "Atualizado para v" + updInfo.latest;
+        updMini.textContent = "Recarregando painel...";
+        bUpd.classList.add("oculto");
+        var panelExt = WIN
+          ? path.join(process.env.APPDATA || "", "Adobe", "CEP", "extensions", "com.prmcp.bridge", "jsx", "host.jsx")
+          : path.join(os.homedir(), "Library", "Application Support", "Adobe", "CEP", "extensions", "com.prmcp.bridge", "jsx", "host.jsx");
+        server.close(function () {
+          try {
+            window.__adobe_cep__.evalScript("$.evalFile(" + JSON.stringify(panelExt.replace(/\\/g, "/")) + ")", function () {
+              setTimeout(function () { location.reload(); }, 300);
+            });
+          } catch (e) {
+            setTimeout(function () { location.reload(); }, 300);
+          }
+        });
+      })
+      .catch(function (e) {
+        cleanTmp();
+        updBusy = false;
+        bUpd.disabled = false;
+        bUpd.textContent = "Tentar de novo";
+        updMini.textContent = "Erro: " + e.message;
+        log("falha ao atualizar: " + e.message, "err");
+      });
+  }
+
+  if (verEl) verEl.addEventListener("click", function () { checkUpdates(true); });
+  if (updBtn) updBtn.addEventListener("click", function () { updBox.classList.toggle("oculto"); });
+  if (bUpd) bUpd.addEventListener("click", applyUpdate);
+
+  setTimeout(function () { checkUpdates(false); }, 1800);
 })();

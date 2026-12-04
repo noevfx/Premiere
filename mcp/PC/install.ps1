@@ -1,4 +1,4 @@
-# Premiere MCP 1.0.0 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
+# Premiere MCP 1.0.2 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
 param([ValidateSet('all','panel','agents')][string]$Part = 'all')
 # 1) CEP panel  2) MCP server  3) Claude Code + Codex registration  4) agent skill
 $ErrorActionPreference = 'Stop'
@@ -21,10 +21,16 @@ function Remove-Dir($p) {
 if ($Part -ne 'agents') {
 Write-Host '[1/4] Painel CEP'
 New-Item -ItemType Directory -Path $extDir -Force | Out-Null
-Remove-Dir $panel
 Remove-Dir (Join-Path $extDir 'com.codex.premiere-pro-full-mcp.cep')  # MCP antigo de terceiros
-Copy-Item (Join-Path $root 'cep-panel') $panel -Recurse
-9..13 | ForEach-Object { $k = "HKCU:\Software\Adobe\CSXS.$_"; New-Item -Path $k -Force | Out-Null
+try {
+  Remove-Dir $panel
+  Copy-Item (Join-Path $root 'cep-panel') $panel -Recurse -Force
+} catch {
+  # Painel aberto no Premiere pode segurar a pasta raiz: sobrescreve os arquivos no lugar
+  New-Item -ItemType Directory -Path $panel -Force | Out-Null
+  Copy-Item (Join-Path $root 'cep-panel\*') $panel -Recurse -Force
+}
+9..20 | ForEach-Object { $k = "HKCU:\Software\Adobe\CSXS.$_"; New-Item -Path $k -Force | Out-Null
   New-ItemProperty -Path $k -Name PlayerDebugMode -Value '1' -PropertyType String -Force | Out-Null }
 
 }
@@ -32,8 +38,12 @@ if ($Part -eq 'panel') { return }
 
 Write-Host '[2/4] Servidor MCP'
 New-Item -ItemType Directory -Path $srvDir -Force | Out-Null
+$oldLock = if (Test-Path (Join-Path $srvDir 'package-lock.json')) { (Get-FileHash (Join-Path $srvDir 'package-lock.json') -Algorithm SHA256).Hash } else { '' }
+$newLock = (Get-FileHash (Join-Path $root 'server\package-lock.json') -Algorithm SHA256).Hash
 'index.js','package.json','package-lock.json' | ForEach-Object { Copy-Item (Join-Path $root "server\$_") $srvDir -Force }
-Push-Location $srvDir; try { cmd /c "npm ci --omit=dev --no-audit --no-fund --loglevel=error"; if ($LASTEXITCODE) { throw 'npm ci falhou' } } finally { Pop-Location }
+if (-not (Test-Path (Join-Path $srvDir 'node_modules\@modelcontextprotocol')) -or $oldLock -ne $newLock) {
+  Push-Location $srvDir; try { cmd /c "npm ci --omit=dev --no-audit --no-fund --loglevel=error"; if ($LASTEXITCODE) { throw 'npm ci falhou' } } finally { Pop-Location }
+}
 $entry = Join-Path $srvDir 'index.js'
 
 Write-Host '[3/4] Registro nos agentes'

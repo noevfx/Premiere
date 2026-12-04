@@ -1,5 +1,5 @@
 #!/bin/bash
-# Premiere MCP 1.0.0 - macOS installer. install.sh panel | agents
+# Premiere MCP 1.0.2 - macOS installer. install.sh panel | agents
 set -e
 PART="${1:-all}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,9 +12,9 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global
 
 if [ "$PART" != agents ]; then
   echo "[1/4] Painel CEP"
-  rm -rf "$PANEL"; mkdir -p "$(dirname "$PANEL")"
-  cp -R "$ROOT/cep-panel" "$PANEL"
-  for v in 9 10 11 12 13; do defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1; done
+  mkdir -p "$PANEL"
+  cp -R "$ROOT/cep-panel/." "$PANEL/"
+  for v in 9 10 11 12 13 14 15 16 17 18 19 20; do defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1; done
   xattr -dr com.apple.quarantine "$PANEL" 2>/dev/null || true
 fi
 [ "$PART" = panel ] && exit 0
