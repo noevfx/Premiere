@@ -1,4 +1,4 @@
-# Premiere MCP 1.0.2 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
+# Premiere MCP 1.0.3 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
 param([ValidateSet('all','panel','agents')][string]$Part = 'all')
 # 1) CEP panel  2) MCP server  3) Claude Code + Codex registration  4) agent skill
 $ErrorActionPreference = 'Stop'
@@ -42,7 +42,14 @@ $oldLock = if (Test-Path (Join-Path $srvDir 'package-lock.json')) { (Get-FileHas
 $newLock = (Get-FileHash (Join-Path $root 'server\package-lock.json') -Algorithm SHA256).Hash
 'index.js','package.json','package-lock.json' | ForEach-Object { Copy-Item (Join-Path $root "server\$_") $srvDir -Force }
 if (-not (Test-Path (Join-Path $srvDir 'node_modules\@modelcontextprotocol')) -or $oldLock -ne $newLock) {
-  Push-Location $srvDir; try { cmd /c "npm ci --omit=dev --no-audit --no-fund --loglevel=error"; if ($LASTEXITCODE) { throw 'npm ci falhou' } } finally { Pop-Location }
+  Push-Location $srvDir
+  try {
+    cmd /c "npm ci --omit=dev --no-audit --no-fund --loglevel=error"
+    if ($LASTEXITCODE) {
+      cmd /c "npm install --omit=dev --no-audit --no-fund --loglevel=error"
+      if ($LASTEXITCODE) { throw 'npm install falhou' }
+    }
+  } finally { Pop-Location }
 }
 $entry = Join-Path $srvDir 'index.js'
 

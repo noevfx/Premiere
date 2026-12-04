@@ -42,4 +42,4 @@ Como os dois produtos dividem o repositório `noevfx/Premiere`, `/releases/lates
 
 ## Estado (2026-12-04)
 
-- **Premiere Toolkit `1.0.3`** e **Premiere MCP `1.0.2`** com visual azul-escuro `.Labs` e auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.
+- **Premiere Toolkit `1.0.3`** e **Premiere MCP `1.0.3`** com visual azul-escuro `.Labs` e auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.

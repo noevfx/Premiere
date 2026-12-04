@@ -11,7 +11,7 @@
   var cp = require("child_process");
 
   var PORT = 47300;
-  var PANEL_VERSION = "1.0.2";
+  var PANEL_VERSION = "1.0.3";
   var WIN = process.platform === "win32";
   var DIR = WIN
     ? path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "prmcp")

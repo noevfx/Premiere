@@ -1,5 +1,5 @@
 #!/bin/bash
-# Premiere MCP 1.0.2 - macOS installer. install.sh panel | agents
+# Premiere MCP 1.0.3 - macOS installer. install.sh panel | agents
 set -e
 PART="${1:-all}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,7 +23,7 @@ command -v node >/dev/null || { echo "Node.js nao encontrado. Instale em https:/
 echo "[2/4] Servidor MCP"
 mkdir -p "$SRV"
 cp "$ROOT/server/index.js" "$ROOT/server/package.json" "$ROOT/server/package-lock.json" "$SRV/"
-(cd "$SRV" && npm ci --omit=dev --no-audit --no-fund --loglevel=error)
+(cd "$SRV" && (npm ci --omit=dev --no-audit --no-fund --loglevel=error || npm install --omit=dev --no-audit --no-fund --loglevel=error))
 ENTRY="$SRV/index.js"
 
 echo "[3/4] Registro nos agentes"

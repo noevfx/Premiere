@@ -7,7 +7,7 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 | Produto | Versão | Tipo | Pacote |
 | :--- | :--- | :--- | :--- |
 | Premiere Toolkit | 1.0.3 | painel UXP | `release/Premiere Toolkit/v1.0.3/` (Windows e Mac) |
-| Premiere MCP | 1.0.2 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.2/` |
+| Premiere MCP | 1.0.3 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.3/` |
 
 ---
 
@@ -31,6 +31,9 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 ---
 
 ## Premiere MCP
+
+### [1.0.3] — 2026-12-04
+- **Correção do instalador do servidor MCP:** `package-lock.json` regerado com caminhos relativos portáteis (o lockfile original trazia caminhos absolutos da máquina de origem e fazia `npm ci` falhar fora do diretório de dev) + fallback automático para `npm install` nos instaladores PC e MAC.
 
 ### [1.0.2] — 2026-12-04
 - **Auto-atualização integrada pelo GitHub Releases:** consulta `noevfx/Premiere` (`premiere-mcp-v*`), confere o SHA-256 do pacote, atualiza painel CEP + servidor MCP + skill e recarrega `host.jsx` e a interface a quente sem precisar fechar o Premiere.

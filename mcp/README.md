@@ -1,4 +1,4 @@
-# Premiere MCP - v1.0.2
+# Premiere MCP - v1.0.3
 
 Ponte propria entre agentes de IA (Claude Code, Codex) e o Adobe Premiere Pro.
 
@@ -21,9 +21,13 @@ Passo 1 instala o painel CEP e liga o PlayerDebugMode. Passo 2 copia o servidor 
 registra `premiere-bridge` no Claude Code (escopo user) e no Codex (`~/.codex/config.toml`)
 e instala a skill em `~/.claude/skills` e `~/.codex/skills`. Reinstalar e seguro.
 
-`release/Premiere MCP/v1.0.2/Premiere_MCP_1.0.2.zip` (na raiz do repositorio) e o pacote pronto para distribuir (regerar a cada versao com `python mcp/build_zip.py`, ver `VERSIONING.md`). A partir da `v1.0.2`, o proprio painel possui auto-atualizacao em 1 clique pelo GitHub Releases.
+`release/Premiere MCP/v1.0.3/Premiere_MCP_1.0.3.zip` (na raiz do repositorio) e o pacote pronto para distribuir (regerar a cada versao com `python mcp/build_zip.py`, ver `VERSIONING.md`). A partir da `v1.0.2`, o proprio painel possui auto-atualizacao em 1 clique pelo GitHub Releases.
 
 ## Changelog
+
+v1.0.3
+
+- Correcao do `package-lock.json` portatil (sem caminhos absolutos de maquina de build) e fallback para `npm install` nos instaladores PC e MAC.
 
 v1.0.2
 

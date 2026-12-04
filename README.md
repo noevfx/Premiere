@@ -7,7 +7,7 @@ Duas ferramentas para o **Adobe Premiere Pro**, para Windows e macOS.
 | Ferramenta | Para que serve | Versão | Baixar |
 | :--- | :--- | :--- | :--- |
 | **Premiere Toolkit** | Painel que limpa e organiza o projeto: consolida duplicados e remove tracks vazias da timeline | 1.0.3 | [Windows](release/Premiere%20Toolkit/v1.0.3/Premiere%20Toolkit%201.0.3%20%28Windows%29.zip) · [Mac](release/Premiere%20Toolkit/v1.0.3/Premiere%20Toolkit%201.0.3%20%28Mac%29.zip) |
-| **Premiere MCP Bridge** | Deixa assistentes de IA (Claude, Codex) controlarem a timeline e o projeto do Premiere | 1.0.2 | [zip](release/Premiere%20MCP/v1.0.2/Premiere_MCP_1.0.2.zip) |
+| **Premiere MCP Bridge** | Deixa assistentes de IA (Claude, Codex) controlarem a timeline e o projeto do Premiere | 1.0.3 | [zip](release/Premiere%20MCP/v1.0.3/Premiere_MCP_1.0.3.zip) |
 
 ## Como instalar o Premiere Toolkit
 
