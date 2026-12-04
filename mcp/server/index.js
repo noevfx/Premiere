@@ -35,7 +35,7 @@ async function run(code, timeoutS = 120) {
 const text = (v) => ({ content: [{ type: "text", text: typeof v === "string" ? v : JSON.stringify(v, null, 1) }] });
 const fail = (e) => ({ isError: true, content: [{ type: "text", text: String(e.message || e) }] });
 
-const server = new McpServer({ name: "premiere-bridge", version: "1.0.0" });
+const server = new McpServer({ name: "premiere-bridge", version: "1.0.1" });
 
 server.registerTool(
   "premiere_run",

@@ -1,4 +1,4 @@
-# Premiere MCP - v1.0.0
+# Premiere MCP - v1.0.1
 
 Ponte propria entre agentes de IA (Claude Code, Codex) e o Adobe Premiere Pro.
 
@@ -24,6 +24,10 @@ e instala a skill em `~/.claude/skills` e `~/.codex/skills`. Reinstalar e seguro
 `release/Premiere MCP/v1.0.0/Premiere_MCP_1.0.0.zip` (na raiz do repositorio) e o pacote pronto para distribuir (regerar a cada versao, ver `VERSIONING.md`).
 
 ## Changelog
+
+v1.0.1
+
+- Interface do painel redesenhada (visual escuro em linha com o A2R Link: status em pilula colorida, log com barras laterais e rolagem estilizada).
 
 v1.0.0
 - Primeira versao organizada: painel + servidor + skill com instalador unico.

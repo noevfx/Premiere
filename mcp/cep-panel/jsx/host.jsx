@@ -2,7 +2,7 @@
 // prmcp_run() is only called by js/main.js after the request token was verified.
 // Helpers below are in scope for every script sent by the MCP server.
 
-var PRMCP_VERSION = "1.0.0";
+var PRMCP_VERSION = "1.0.1";
 var TICKS = 254016000000;
 
 function sec(t) { return t.seconds; }
