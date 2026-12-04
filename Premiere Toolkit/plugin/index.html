@@ -7,6 +7,19 @@
 <body>
   <div id="app">
 
+    <!-- ============ UPDATE ============ -->
+    <div class="upd-card hidden" id="updCard">
+      <div class="upd-head">
+        <span class="upd-title" id="updTitle">Nova versao disponivel</span>
+        <div class="upd-close" id="btnUpdClose" title="Fechar">✕</div>
+      </div>
+      <div class="upd-msg" id="updMsg">Clique para baixar e instalar automaticamente.</div>
+      <div class="btn primary" id="btnUpdApply">
+        <svg viewBox="0 0 16 16"><path d="M8 2.2v8.2M4.8 7.4L8 10.6l3.2-3.2M2.8 13.4h10.4"/></svg>
+        <span id="updBtnLabel">Atualizar agora</span>
+      </div>
+    </div>
+
     <!-- ============ PROJECT ============ -->
     <div class="card">
       <div class="sec">
@@ -118,7 +131,7 @@
 
     <!-- ============ FOOTER ============ -->
     <div class="foot">
-      <span class="ver">Premiere Toolkit <b>1.0.0</b></span>
+      <span class="ver" id="btnCheckUpd" title="Clique para verificar atualizacoes">Premiere Toolkit <b id="verNum">1.0.2</b></span>
       <div class="ibtn" id="btnProbe" title="Diagnostics: dump native menus and open dialogs">
         <svg viewBox="0 0 16 16">
           <path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/>

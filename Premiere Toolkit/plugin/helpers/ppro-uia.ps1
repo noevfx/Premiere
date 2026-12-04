@@ -28,7 +28,7 @@
 param(
   [Parameter(Mandatory = $true)]
   [ValidateSet('consolidate', 'removeunused', 'tracks', 'calibrate-tracks',
-               'copyall', 'paste', 'probe')]
+               'copyall', 'paste', 'probe', 'check-update', 'self-update')]
   [string]$Task,
 
   # tracks: sequencia gravada, em FRACAO do tamanho do dialogo.
@@ -37,7 +37,13 @@ param(
 
   # tamanho do dialogo na hora da calibracao, para conferir a proporcao
   [int]$CalW = 0,
-  [int]$CalH = 0
+  [int]$CalH = 0,
+
+  # auto-atualizacao (GitHub Releases de noevfx/Premiere)
+  [string]$Current = '',
+  [string]$Version = '',
+  [string]$AssetUrl = '',
+  [string]$Sha256 = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -217,7 +223,7 @@ function Close-Dialog($h) {
 
 # =====================================================================
 try {
-  $proc = Get-Premiere
+  $proc = if ($Task -in @('check-update', 'self-update')) { $null } else { Get-Premiere }
 
   switch ($Task) {
 
@@ -433,6 +439,80 @@ public class PTM {
       }
       foreach ($h in [PT]::Dialogs([uint32]$proc.Id)) { $out.dialogs += [PT]::Txt($h) }
       Out-Result $true $out $null
+    }
+
+    'check-update' {
+      [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+      $cur = if ($Current) { $Current } else { '1.0.0' }
+      $rels = Invoke-RestMethod -Uri 'https://api.github.com/repos/noevfx/Premiere/releases?per_page=20' `
+        -Headers @{ 'User-Agent' = 'NoeVFX-PremiereToolkit'; 'Accept' = 'application/vnd.github+json' } `
+        -TimeoutSec 15
+      $bestVer = $null
+      $bestRel = $null
+      foreach ($r in @($rels)) {
+        if ($r.draft -or $r.prerelease) { continue }
+        if ($r.tag_name -match '^premiere-toolkit-v(\d+\.\d+\.\d+)$') {
+          $v = [version]$Matches[1]
+          if (-not $bestVer -or $v -gt $bestVer) { $bestVer = $v; $bestRel = $r }
+        }
+      }
+      if (-not $bestVer) {
+        Out-Result $true ([ordered]@{ ok = $true; current = $cur; latest = $cur; newer = $false; canApply = $false }) $null
+        break
+      }
+      $latestStr = $bestVer.ToString()
+      $newer = ($bestVer -gt [version]$cur)
+      $wantName = "Premiere Toolkit $latestStr (Windows).zip"
+      $asset = @($bestRel.assets) | Where-Object { $_.name -eq $wantName } | Select-Object -First 1
+      $url = if ($asset) { [string]$asset.browser_download_url } else { '' }
+      $sha = if ($asset -and $asset.digest) { ([string]$asset.digest).ToLower() -replace '^sha256:', '' } else { '' }
+      if ($sha -notmatch '^[0-9a-f]{64}$' -and $bestRel.body) {
+        foreach ($ln in ($bestRel.body -split "\r?\n")) {
+          if ($ln.IndexOf($wantName) -ge 0 -and $ln -match '\b([0-9a-fA-F]{64})\b') {
+            $sha = $Matches[1].ToLower(); break
+          }
+        }
+      }
+      $validUrl = $url -match '^https://github\.com/noevfx/Premiere/releases/download/premiere-toolkit-v\d+\.\d+\.\d+/'
+      $canApply = ($newer -and $validUrl -and ($sha -match '^[0-9a-f]{64}$'))
+      Out-Result $true ([ordered]@{
+        ok = $true; current = $cur; latest = $latestStr; newer = $newer;
+        canApply = [bool]$canApply; asset = $url; sha256 = $sha
+      }) $null
+    }
+
+    'self-update' {
+      [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+      if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid target version.' }
+      if ($AssetUrl -notmatch '^https://github\.com/noevfx/Premiere/releases/download/premiere-toolkit-v\d+\.\d+\.\d+/') {
+        throw 'Asset URL rejected.'
+      }
+      if ($Sha256 -notmatch '^[0-9a-fA-F]{64}$') { throw 'Missing SHA-256 digest.' }
+
+      $stamp = [Guid]::NewGuid().ToString('N').Substring(0, 8)
+      $zipTmp = Join-Path $env:TEMP ("pt_upd_{0}_{1}.zip" -f $Version, $stamp)
+      $extTmp = Join-Path $env:TEMP ("pt_upd_{0}_{1}" -f $Version, $stamp)
+      try {
+        Invoke-WebRequest -Uri $AssetUrl -OutFile $zipTmp -Headers @{ 'User-Agent' = 'NoeVFX-PremiereToolkit' } -UseBasicParsing -TimeoutSec 90
+        $gotHash = (Get-FileHash -LiteralPath $zipTmp -Algorithm SHA256).Hash.ToLower()
+        if ($gotHash -ne $Sha256.ToLower()) {
+          throw "SHA-256 mismatch ($gotHash)."
+        }
+        Expand-Archive -LiteralPath $zipTmp -DestinationPath $extTmp -Force
+        $installer = Join-Path $extTmp 'Premiere Toolkit\install.ps1'
+        if (-not (Test-Path -LiteralPath $installer)) {
+          throw 'install.ps1 not found inside update package.'
+        }
+        & powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer | Out-Null
+        if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+          throw "Installer exited with code $LASTEXITCODE."
+        }
+        Out-Result $true ([ordered]@{ version = $Version }) $null
+      }
+      finally {
+        if (Test-Path -LiteralPath $zipTmp) { Remove-Item -LiteralPath $zipTmp -Force -ErrorAction SilentlyContinue }
+        if (Test-Path -LiteralPath $extTmp) { Remove-Item -LiteralPath $extTmp -Recurse -Force -ErrorAction SilentlyContinue }
+      }
     }
   }
 }

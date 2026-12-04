@@ -1,4 +1,4 @@
-<#
+﻿<#
   install.ps1 — instala o Premiere Toolkit como plugin UXP local.
 
   Copia o plugin para %APPDATA%\Adobe\UXP\Plugins\External\<id>_<versao>
@@ -65,10 +65,14 @@ if ($running) {
 # ---- remove versoes anteriores deste mesmo plugin ----
 if (Test-Path $external) {
   Get-ChildItem $external -Directory -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -like ($id + '_*') } |
+    Where-Object { $_.Name -like ($id + '_*') -and $_.FullName -ne $dest } |
     ForEach-Object {
       Write-Host ("  removendo versao anterior: " + $_.Name) -ForegroundColor DarkGray
-      Remove-Item $_.FullName -Recurse -Force
+      try {
+        Remove-Item $_.FullName -Recurse -Force -ErrorAction Stop
+      } catch {
+        Write-Host ("  pasta em uso pelo Premiere (sera ignorada no proximo boot): " + $_.Name) -ForegroundColor DarkYellow
+      }
     }
 }
 
@@ -134,18 +138,19 @@ Write-Host ''
 Write-Host ("  $name v$version instalado.") -ForegroundColor Green
 Write-Host ("  -> $dest") -ForegroundColor DarkGray
 
-# ---- regenera os zips de distribuicao ----
-# Quem instala, empacota: assim os pacotes das duas plataformas nunca ficam
-# atrasados em relacao ao codigo. Silencioso quando o node nao existe, e
-# quando o script roda de dentro do zip (onde nao ha tools/).
-$packer = Join-Path (Split-Path -Parent $here) 'tools\pack.mjs'
-if (Test-Path $packer) {
+# ---- gera os zips de distribuicao se a versao ainda nao foi empacotada ----
+# Nunca sobrescreve zips ja existentes em release/, preservando os hashes SHA-256 publicados.
+$tkRoot = Split-Path -Parent $here
+$repoRoot = Split-Path -Parent $tkRoot
+$packer = Join-Path $tkRoot 'tools\pack.mjs'
+$relZip = Join-Path $repoRoot ("release\Premiere Toolkit\v{0}\Premiere Toolkit {0} (Windows).zip" -f $version)
+if ((Test-Path $packer) -and -not (Test-Path $relZip)) {
   Write-Host ''
   try {
     $out = & node $packer 2>&1
     foreach ($line in $out) { Write-Host ("  " + $line) -ForegroundColor DarkGray }
   } catch {
-    Write-Host '  node nao encontrado: os zips nao foram regerados' -ForegroundColor DarkYellow
+    Write-Host '  node nao encontrado: os zips nao foram gerados' -ForegroundColor DarkYellow
   }
 }
 

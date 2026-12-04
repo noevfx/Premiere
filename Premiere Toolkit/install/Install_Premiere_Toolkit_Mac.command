@@ -63,8 +63,9 @@ fi
 if [ -d "$EXTERNAL" ]; then
   for old in "$EXTERNAL/${ID}_"*; do
     [ -d "$old" ] || continue
+    [ "$old" = "$DEST" ] && continue
     echo "  removendo versao anterior: $(basename "$old")"
-    rm -rf "$old"
+    rm -rf "$old" 2>/dev/null || true
   done
 fi
 

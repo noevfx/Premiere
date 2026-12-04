@@ -1,0 +1,2 @@
+fb92764fd307df98a769e628959e496794fce5c5692666418ea36f5bbaef56e0  Premiere Toolkit 1.0.2 (Windows).zip
+5a6a5e746535aaafc021b1c2a61fb9b0f28af92758389a5b4f535ed15b1811a1  Premiere Toolkit 1.0.2 (Mac).zip

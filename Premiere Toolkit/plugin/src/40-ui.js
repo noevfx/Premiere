@@ -407,15 +407,99 @@
     });
   }
 
+  /* ---------------- auto-atualizacao ---------------- */
+
+  var updPending = null;
+  var updBusy = false;
+
+  function showUpdCard(title, msg, showBtn) {
+    setText("updTitle", title);
+    setText("updMsg", msg);
+    setClass($("btnUpdApply"), "hidden", !showBtn);
+    setClass($("updCard"), "hidden", false);
+  }
+
+  async function syncVersionLabel() {
+    setText("verNum", PT.VERSION || "1.0.2");
+    if (PT.update && PT.update.readInstalledVersion) {
+      try {
+        var realVer = await PT.update.readInstalledVersion();
+        if (realVer) setText("verNum", realVer);
+      } catch (e) { /* ok */ }
+    }
+  }
+
+  async function checkUpdates(manual) {
+    if (updBusy || !PT.update) return;
+    if (manual) status("checking GitHub for updates...", "busy");
+    try {
+      var info = await PT.update.check();
+      if (!info || !info.ok) {
+        if (manual) status((info && info.error) || "could not check for updates", "err");
+        return;
+      }
+      updPending = info;
+      if (info.newer) {
+        showUpdCard(
+          "Nova versao v" + info.latest + " disponivel",
+          info.canApply
+            ? "Sua versao atual e v" + info.current + ". Clique para atualizar sozinho."
+            : "Disponivel no GitHub (" + (info.reason || "manual") + ").",
+          !!info.canApply
+        );
+        if (manual) status("update v" + info.latest + " available", "ok");
+      } else if (manual) {
+        status("up to date (v" + info.current + ")", "ok");
+      }
+    } catch (e) {
+      if (manual) status("update check failed: " + e.message, "err");
+    }
+  }
+
+  on($("btnCheckUpd"), function () {
+    if (!busy && !updBusy) checkUpdates(true);
+  });
+
+  on($("btnUpdClose"), function () {
+    setClass($("updCard"), "hidden", true);
+  });
+
+  on($("btnUpdApply"), async function () {
+    if (busy || updBusy || !updPending || !updPending.canApply) return;
+    updBusy = true;
+    setClass($("btnUpdApply"), "off", true);
+    setText("updBtnLabel", "Baixando e instalando...");
+    status("downloading Premiere Toolkit v" + updPending.latest + "...", "busy");
+    var r = await PT.update.apply(updPending);
+    updBusy = false;
+    setClass($("btnUpdApply"), "off", false);
+    setText("updBtnLabel", "Atualizar agora");
+    if (r && r.ok) {
+      showUpdCard(
+        "Atualizado para v" + updPending.latest,
+        "Feche e reabra o Premiere Pro para carregar a versao nova.",
+        false
+      );
+      status("updated to v" + updPending.latest + " — restart Premiere Pro", "ok");
+    } else {
+      setText("updMsg", (r && r.error) || "Falha ao atualizar. Tente novamente.");
+      status((r && r.error) || "update failed", "err");
+    }
+  });
+
   /* ---------------- boot ---------------- */
 
   try {
     applyPlatform();
     renderTracksCal();
     syncOpts();
+    syncVersionLabel();
     refreshSelection();
     setInterval(function () {
       if (!busy) refreshSelection();
+    }, 1500);
+    setTimeout(function () {
+      checkUpdates(false);
     }, 1500);
     status("ready", null);
   } catch (e) {

@@ -6,8 +6,9 @@ remocao de tracks vazias.
 ## Estrutura da pasta
 
 ```
-Premiere Toolkit 1.0.1 (Windows).zip   <- pronto para enviar
-Premiere Toolkit 1.0.1 (Mac).zip       <- pronto para enviar
+../release/Premiere Toolkit/v1.0.2/
+  Premiere Toolkit 1.0.2 (Windows).zip   <- pronto para enviar
+  Premiere Toolkit 1.0.2 (Mac).zip       <- pronto para enviar
 README.md
 plugin/       fontes do painel (manifest, html, css, src/, helpers/)
 install/      instaladores das duas plataformas
@@ -15,11 +16,7 @@ test/         suites que rodam sem o Premiere
 tools/        pack.mjs, o empacotador dos zips
 ```
 
-Os dois zips ficam na raiz e sao regerados a cada instalacao — o
-`install.ps1` chama o `tools/pack.mjs` no fim. Quem instala, empacota: assim
-os pacotes nunca ficam atrasados em relacao ao codigo.
-
-Para regerar sozinho:
+Os dois zips ficam em `release/Premiere Toolkit/v<versao>/` na raiz do repositorio (para nunca sobrescrever versoes anteriores). Para gerar os pacotes da versao atual:
 
 ```bash
 node tools/pack.mjs
@@ -269,6 +266,11 @@ Pela regra estrutural eles se qualificam; se incomodar, o corte seria por
 duracao ou por nome.
 
 ## Changelog
+
+v1.0.2
+
+- Auto-atualizacao integrada pelo GitHub Releases (`noevfx/Premiere`, tags `premiere-toolkit-v*`), com verificacao de SHA-256, botao **Atualizar agora** no painel (Windows via PowerShell e macOS via UXP nativo) e clique no numero da versao no rodape para checar manualmente.
+- Versao exibida dinamicamente no rodape (`PT.VERSION`), alinhamento fino das cores semanticas da familia `.Labs` e restauracao dos pacotes imutaveis da `v1.0.0`.
 
 v1.0.1
 
