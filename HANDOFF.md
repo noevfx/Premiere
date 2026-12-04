@@ -31,7 +31,7 @@ Premiere\
 ## Auto-atualização via GitHub Releases (`v1.0.2+`)
 
 Como os dois produtos dividem o repositório `noevfx/Premiere`, `/releases/latest` do GitHub retornaria apenas o último produto lançado. Por isso os dois atualizadores consultam `https://api.github.com/repos/noevfx/Premiere/releases?per_page=20` e filtram pelo prefixo da tag:
-- **Premiere Toolkit:** tags `premiere-toolkit-vX.Y.Z`, assets `Premiere Toolkit X.Y.Z (Windows).zip` e `Premiere Toolkit X.Y.Z (Mac).zip`. Confere SHA-256 via `asset.digest` ou linha `<sha256>  <nome-do-zip>` no corpo da release. No Windows baixa e aplica via `helpers/ppro-uia.ps1` (`check-update` / `self-update`); no macOS extrai os arquivos stored do ZIP direto via UXP `localFileSystem` e atualiza `PluginsInfo/v1/premierepro.json`.
+- **Premiere Toolkit:** tags `premiere-toolkit-vX.Y.Z`, assets `Premiere Toolkit X.Y.Z (Windows).zip` / `Premiere.Toolkit.X.Y.Z.Windows.zip` e `(Mac).zip` / `.Mac.zip` (o GitHub Releases converte espaços e parênteses em pontos ao publicar). Confere SHA-256 via `asset.digest` ou linha `<sha256>  <nome-do-zip>` no corpo da release. No Windows baixa e aplica via `helpers/ppro-uia.ps1` (`check-update` / `self-update`); no macOS extrai os arquivos stored do ZIP direto via UXP `localFileSystem` e atualiza `PluginsInfo/v1/premierepro.json`.
 - **Premiere MCP:** tags `premiere-mcp-vX.Y.Z`, asset `Premiere_MCP_X.Y.Z.zip`. Confere SHA-256, executa o instalador da plataforma (`PC/install.ps1 -Target All` ou `MAC/install.sh all`), fecha o servidor HTTP local na porta `47300`, reavalia `jsx/host.jsx` e executa `location.reload()` no painel CEP sem precisar reiniciar o Premiere.
 
 ## Instalação local e armadilhas
@@ -42,4 +42,4 @@ Como os dois produtos dividem o repositório `noevfx/Premiere`, `/releases/lates
 
 ## Estado (2026-12-04)
 
-- **Premiere Toolkit `1.0.2`** e **Premiere MCP `1.0.2`** com visual azul-escuro `.Labs` e auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.
+- **Premiere Toolkit `1.0.3`** e **Premiere MCP `1.0.2`** com visual azul-escuro `.Labs` e auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.

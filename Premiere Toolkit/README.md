@@ -6,9 +6,9 @@ remocao de tracks vazias.
 ## Estrutura da pasta
 
 ```
-../release/Premiere Toolkit/v1.0.2/
-  Premiere Toolkit 1.0.2 (Windows).zip   <- pronto para enviar
-  Premiere Toolkit 1.0.2 (Mac).zip       <- pronto para enviar
+../release/Premiere Toolkit/v1.0.3/
+  Premiere Toolkit 1.0.3 (Windows).zip   <- pronto para enviar
+  Premiere Toolkit 1.0.3 (Mac).zip       <- pronto para enviar
 README.md
 plugin/       fontes do painel (manifest, html, css, src/, helpers/)
 install/      instaladores das duas plataformas
@@ -266,6 +266,10 @@ Pela regra estrutural eles se qualificam; se incomodar, o corte seria por
 duracao ou por nome.
 
 ## Changelog
+
+v1.0.3
+
+- Compatibilidade na auto-atualizacao com os nomes de assets normalizados pelo GitHub Releases (`Premiere.Toolkit.X.Y.Z.Windows.zip` / `.Mac.zip` alem dos nomes com espacos).
 
 v1.0.2
 

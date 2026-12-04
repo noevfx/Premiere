@@ -462,13 +462,14 @@ public class PTM {
       }
       $latestStr = $bestVer.ToString()
       $newer = ($bestVer -gt [version]$cur)
-      $wantName = "Premiere Toolkit $latestStr (Windows).zip"
-      $asset = @($bestRel.assets) | Where-Object { $_.name -eq $wantName } | Select-Object -First 1
+      $wantSpace = "Premiere Toolkit $latestStr (Windows).zip"
+      $wantDot = "Premiere.Toolkit.$latestStr.Windows.zip"
+      $asset = @($bestRel.assets) | Where-Object { $_.name -eq $wantSpace -or $_.name -eq $wantDot } | Select-Object -First 1
       $url = if ($asset) { [string]$asset.browser_download_url } else { '' }
       $sha = if ($asset -and $asset.digest) { ([string]$asset.digest).ToLower() -replace '^sha256:', '' } else { '' }
       if ($sha -notmatch '^[0-9a-f]{64}$' -and $bestRel.body) {
         foreach ($ln in ($bestRel.body -split "\r?\n")) {
-          if ($ln.IndexOf($wantName) -ge 0 -and $ln -match '\b([0-9a-fA-F]{64})\b') {
+          if (($ln.IndexOf($wantSpace) -ge 0 -or $ln.IndexOf($wantDot) -ge 0) -and $ln -match '\b([0-9a-fA-F]{64})\b') {
             $sha = $Matches[1].ToLower(); break
           }
         }

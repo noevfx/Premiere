@@ -9,7 +9,7 @@ PT.update = (function () {
   "use strict";
 
   var REPO_API = "https://api.github.com/repos/noevfx/Premiere/releases?per_page=20";
-  var ASSET_RE = /^https:\/\/github\.com\/noevfx\/Premiere\/releases\/download\/premiere-toolkit-v\d+\.\d+\.\d+\/Premiere(%20| )Toolkit(%20| )\d+\.\d+\.\d+(%20| )\((Windows|Mac)\)\.zip$/i;
+  var ASSET_RE = /^https:\/\/github\.com\/noevfx\/Premiere\/releases\/download\/premiere-toolkit-v\d+\.\d+\.\d+\/Premiere(?:%20|\.| )Toolkit(?:%20|\.| )\d+\.\d+\.\d+(?:%20|\.| )(?:\(?(?:Windows|Mac)\)?)\.zip$/i;
 
   function verTuple(v) {
     var m = String(v || "").match(/\d+/g) || [];
@@ -51,11 +51,13 @@ PT.update = (function () {
     }
 
     var newer = cmpVer(bestTag, currentVer) > 0;
-    var wantName = "Premiere Toolkit " + bestTag + (isMac ? " (Mac).zip" : " (Windows).zip");
+    var wantSpace = "Premiere Toolkit " + bestTag + (isMac ? " (Mac).zip" : " (Windows).zip");
+    var wantDot = "Premiere.Toolkit." + bestTag + (isMac ? ".Mac.zip" : ".Windows.zip");
     var assets = Array.isArray(bestRel.assets) ? bestRel.assets : [];
     var asset = null;
     for (var j = 0; j < assets.length; j++) {
-      if (assets[j] && assets[j].name === wantName) {
+      var an = assets[j] && assets[j].name;
+      if (an === wantSpace || an === wantDot) {
         asset = assets[j];
         break;
       }
@@ -67,7 +69,7 @@ PT.update = (function () {
       var body = String(bestRel.body || "");
       var lines = body.split(/\r?\n/);
       for (var k = 0; k < lines.length; k++) {
-        if (lines[k].indexOf(wantName) !== -1) {
+        if (lines[k].indexOf(wantSpace) !== -1 || lines[k].indexOf(wantDot) !== -1) {
           var hm = lines[k].match(/\b([0-9a-fA-F]{64})\b/);
           if (hm) { sha = hm[1].toLowerCase(); break; }
         }

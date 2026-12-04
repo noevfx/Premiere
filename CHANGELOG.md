@@ -6,12 +6,15 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 
 | Produto | Versão | Tipo | Pacote |
 | :--- | :--- | :--- | :--- |
-| Premiere Toolkit | 1.0.2 | painel UXP | `release/Premiere Toolkit/v1.0.2/` (Windows e Mac) |
+| Premiere Toolkit | 1.0.3 | painel UXP | `release/Premiere Toolkit/v1.0.3/` (Windows e Mac) |
 | Premiere MCP | 1.0.2 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.2/` |
 
 ---
 
 ## Premiere Toolkit
+
+### [1.0.3] — 2026-12-04
+- **Compatibilidade de nomes no GitHub Releases:** o auto-atualizador agora aceita tanto o nome original do pacote (`Premiere Toolkit X.Y.Z (Windows).zip` / `(Mac).zip`) quanto o nome normalizado com pontos gerado pela API do GitHub Releases (`Premiere.Toolkit.X.Y.Z.Windows.zip` / `.Mac.zip`).
 
 ### [1.0.2] — 2026-12-04
 - **Auto-atualização integrada pelo GitHub Releases:** consulta `noevfx/Premiere` (`premiere-toolkit-v*`), valida o hash SHA-256 do pacote da plataforma e instala em 1 clique direto pelo painel (Windows via PowerShell e macOS via UXP nativo; basta reiniciar o Premiere após concluir). Clicar na versão no rodapé verifica atualizações na hora.
