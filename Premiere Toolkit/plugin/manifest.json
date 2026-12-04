@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "com.noevfx.premieretoolkit",
   "name": "Premiere Toolkit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "index.html",
   "host": {
     "app": "premierepro",
@@ -12,17 +12,33 @@
     {
       "type": "panel",
       "id": "premiereToolkitPanel",
-      "label": { "default": "Premiere Toolkit" },
-      "minimumSize": { "width": 280, "height": 360 },
-      "maximumSize": { "width": 1200, "height": 2000 },
-      "preferredDockedSize": { "width": 320, "height": 640 },
-      "preferredFloatingSize": { "width": 380, "height": 720 }
+      "label": {
+        "default": "Premiere Toolkit"
+      },
+      "minimumSize": {
+        "width": 280,
+        "height": 360
+      },
+      "maximumSize": {
+        "width": 1200,
+        "height": 2000
+      },
+      "preferredDockedSize": {
+        "width": 320,
+        "height": 640
+      },
+      "preferredFloatingSize": {
+        "width": 380,
+        "height": 720
+      }
     }
   ],
   "requiredPermissions": {
     "localFileSystem": "fullAccess",
     "launchProcess": {
-      "extensions": [".bat"],
+      "extensions": [
+        ".bat"
+      ],
       "schemes": []
     }
   }

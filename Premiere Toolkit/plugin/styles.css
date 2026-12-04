@@ -1,21 +1,21 @@
-/* Premiere Toolkit — paleta Premiere Pro + acento roxo.
+/* Premiere Toolkit — paleta azul-escura em linha com o A2R Link.
    Cores chapadas: nenhum gradient. Nenhum <button> nativo: a UXP nao
    faz layout dos filhos de <button>, entao tudo interativo e <div>. */
 :root {
-  --bg:        #1b1b1b;
-  --card:      #232323;
-  --sunk:      #191919;
-  --tile:      #2b2b2b;
-  --tile-hi:   #333333;
-  --line:      #383838;
-  --line-hi:   #464646;
+  --bg:        #16161b;
+  --card:      #1e1e26;
+  --sunk:      #101014;
+  --tile:      #262632;
+  --tile-hi:   #2f2f3d;
+  --line:      #2b2b36;
+  --line-hi:   #3a3a4a;
   --txt:       #e4e4e4;
-  --txt-dim:   #9a9a9a;
-  --txt-faint: #6d6d6d;
-  --accent:    #8b5cf6;
-  --accent-hi: #a78bfa;
-  --accent-dn: #7443e8;
-  --accent-bg: #2a2340;
+  --txt-dim:   #9a9aa6;
+  --txt-faint: #6d6d78;
+  --accent:    #5b8cff;
+  --accent-hi: #7ba3ff;
+  --accent-dn: #4a76e8;
+  --accent-bg: #1b2a52;
   --danger:    #e26060;
   --ok:        #52c98d;
 }
@@ -278,3 +278,9 @@ body {
 }
 .ver { flex: 1; font-size: 11px; color: var(--txt-faint); }
 .ver b { color: var(--txt-dim); font-weight: 600; }
+
+/* rolagem escura e fina (ignorada se a UXP nao suportar) */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: #31313d; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background-color: #3f3f4d; }

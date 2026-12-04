@@ -6,8 +6,8 @@ remocao de tracks vazias.
 ## Estrutura da pasta
 
 ```
-Premiere Toolkit 1.0.0 (Windows).zip   <- pronto para enviar
-Premiere Toolkit 1.0.0 (Mac).zip       <- pronto para enviar
+Premiere Toolkit 1.0.1 (Windows).zip   <- pronto para enviar
+Premiere Toolkit 1.0.1 (Mac).zip       <- pronto para enviar
 README.md
 plugin/       fontes do painel (manifest, html, css, src/, helpers/)
 install/      instaladores das duas plataformas
@@ -267,3 +267,13 @@ o trim sem sobrescrever vizinhos. Ver a nota no topo de `plugin/src/25-unnest.js
 muitos clipes e por isso vao para a raiz de `Timelines`, junto das entregas.
 Pela regra estrutural eles se qualificam; se incomodar, o corte seria por
 duracao ou por nome.
+
+## Changelog
+
+v1.0.1
+
+- Paleta azul-escura em linha com o A2R Link/PR MCP Bridge (era roxa); rolagem escura.
+
+v1.0.0
+
+- Primeira versao.
