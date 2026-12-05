@@ -157,7 +157,7 @@ Relinker $Version — Windows
 
 INSTALAR MANUALMENTE
   1. Extraia este ZIP em uma pasta temporaria.
-  2. Execute install.ps1 com PowerShell (nao precisa de administrador).
+  2. De dois cliques em INSTALAR.bat — ele instala tudo sozinho (nao precisa de administrador).
   3. Reabra o Premiere Pro e abra Janela > Extensões > Relinker.
 
 O instalador move uma versao anterior para Adobe\CEP\extensions\_backups\
