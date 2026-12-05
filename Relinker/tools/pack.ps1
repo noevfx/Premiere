@@ -205,7 +205,7 @@ if (-not $OutputRoot) {
 } elseif (-not [System.IO.Path]::IsPathRooted($OutputRoot)) {
   $OutputRoot = Join-Path $root $OutputRoot
 }
-$outDir = Join-Path ([System.IO.Path]::GetFullPath($OutputRoot)) "Relinker\v$Version"
+$outDir = [System.IO.Path]::GetFullPath($OutputRoot)
 $zipFileName = "Relinker $Version (Windows).zip"
 $zipPath = Join-Path $outDir $zipFileName
 $shaPath = "$zipPath.sha256"
