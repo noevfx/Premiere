@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relinker</title>
+<style>
+:root{
+  --accent-from:#3B82F6;
+  --accent-to:#2563EB;
+  --accent-3:#60A5FA;
+  --accent-soft:rgba(59,130,246,.14);
+  --accent-border:rgba(59,130,246,.38);
+  --panel-bg:#18181B;
+  --card-grad:linear-gradient(180deg,#232329 0%,#1D1D22 100%);
+  --well:#0F0F12;
+  --line:rgba(255,255,255,.075);
+  --line2:rgba(255,255,255,.14);
+  --spec:inset 0 1px 0 rgba(255,255,255,.06);
+  --txt:#F4F4F6;
+  --mut:#7A7A86;
+  --mut2:#A1A1AA;
+  --ok:#34D399;
+  --warn:#FBBF24;
+  --err:#F87171;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+  --sans:"Inter","Segoe UI",-apple-system,system-ui,sans-serif;
+  --r-md:8px;
+  --r-lg:11px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font:11px var(--sans);
+  background:radial-gradient(ellipse at 50% 0,rgba(59,130,246,.10),transparent 55%),var(--panel-bg);
+  color:var(--txt);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid rgba(96,165,250,.75);outline-offset:2px}
+button:disabled{cursor:default}
+
+/* ---------- header ---------- */
+.head{
+  min-height:42px;
+  padding:10px 12px 7px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:24px;height:24px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.name{font-size:13px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.ver{font:9px var(--mono);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 6px}
+.statusWrap{display:flex;align-items:center;gap:6px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.dot.on{background:var(--ok);box-shadow:0 0 6px rgba(52,211,153,.5)}
+.dot.warn{background:var(--warn);box-shadow:0 0 6px rgba(251,191,36,.5)}
+.dot.err{background:var(--err);box-shadow:0 0 6px rgba(248,113,113,.5)}
+.pill{
+  max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:9.5px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;
+  color:var(--mut);background:rgba(15,15,18,.5);
+}
+.pill.on{color:var(--ok);border-color:rgba(52,211,153,.3)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.3)}
+.pill.err{color:var(--err);border-color:rgba(248,113,113,.32)}
+
+/* ---------- layout ---------- */
+.content{
+  flex:1 1 auto;min-height:0;overflow:auto;
+  padding:0 12px 12px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.card{
+  background:var(--card-grad);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:8px 9px;
+  box-shadow:var(--spec),0 6px 18px rgba(0,0,0,.12);
+}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.title{font-size:9px;text-transform:uppercase;color:var(--mut);letter-spacing:.09em;font-weight:700}
+.badge{font:9px var(--mono);color:var(--mut2);border:1px solid var(--line);background:rgba(15,15,18,.45);padding:1px 6px;border-radius:99px;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.headBadges{display:flex;gap:5px;align-items:center}
+
+/* ---------- stats compactas ---------- */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.stat{background:rgba(15,15,18,.65);border:1px solid var(--line);border-radius:7px;padding:8px 3px 7px;min-width:0;text-align:center}
+.num{font:22px/1.15 var(--mono);font-weight:700;letter-spacing:-.01em}
+.lab{font-size:9.5px;color:var(--mut2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.ok .num{color:var(--ok)}
+.stat.warn .num{color:var(--warn)}
+.stat.err .num{color:var(--err)}
+.stat.blue .num{color:var(--accent-3)}
+
+/* ---------- progresso ---------- */
+.progressMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:9.5px;color:var(--mut)}
+.progressMeta strong{font:9.5px var(--mono);color:var(--mut2);font-weight:400}
+.bar{height:6px;background:var(--well);border-radius:99px;overflow:hidden;margin-top:5px;border:1px solid rgba(255,255,255,.035)}
+.bigBar{display:flex;height:7px}
+.seg{height:100%;width:0;transition:width .25s ease}
+.doneSeg{background:linear-gradient(90deg,var(--accent-from),var(--accent-to))}
+.activeSeg{background:repeating-linear-gradient(45deg,rgba(96,165,250,.72) 0,rgba(96,165,250,.72) 7px,rgba(37,99,235,.72) 7px,rgba(37,99,235,.72) 14px)}
+.pendSeg{background:linear-gradient(90deg,#D99A21,var(--warn))}
+.failSeg{background:linear-gradient(90deg,#DC5555,var(--err))}
+.stageRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.stage{font-size:9.5px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.steps{display:flex;gap:6px;flex:0 0 auto}
+.step{display:flex;align-items:center;gap:3px;color:var(--mut);font-size:8.5px;white-space:nowrap}
+.stepDot{width:6px;height:6px;border-radius:50%;background:#34343C;border:1px solid var(--line2)}
+.step.active{color:var(--accent-3)}
+.step.active .stepDot{background:var(--accent-from);border-color:var(--accent-from);box-shadow:0 0 7px rgba(59,130,246,.5)}
+.step.done{color:var(--ok)}
+.step.done .stepDot{background:var(--ok);border-color:var(--ok)}
+
+/* ---------- acoes ---------- */
+.actions{display:flex;flex-direction:column;gap:6px}
+.scopeRow{display:flex;gap:6px;align-items:center}
+.scopeRow select{
+  flex:1;background:var(--well);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:5px 8px;font-size:10.5px;color:var(--txt);min-width:0;
+}
+#updateBadge{cursor:pointer;border-color:var(--accent-border);color:#93c5fd;flex:0 0 auto}
+#updateBadge.hidden{display:none}
+.main{
+  width:100%;height:34px;border-radius:var(--r-md);
+  background:linear-gradient(180deg,var(--accent-from) 0%,var(--accent-to) 100%);
+  font-weight:700;font-size:11.5px;letter-spacing:.01em;
+  box-shadow:0 4px 14px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.main:hover:not(:disabled){filter:brightness(1.07)}
+.main:disabled{opacity:.45;box-shadow:none}
+.actionGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.sec{
+  height:26px;border-radius:7px;font-size:9.5px;
+  background:#232329;border:1px solid var(--line);color:var(--mut2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;
+}
+.sec:hover:not(:disabled){background:#2A2A31;color:var(--txt)}
+.sec:disabled{opacity:.4}
+.sec.paused{color:var(--warn);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07)}
+.hint{font-size:8.5px;color:var(--mut);line-height:1.3;padding:0 1px}
+.toggleRow{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;padding:1px}
+.toggleRow input{position:absolute;opacity:0;width:0;height:0}
+.toggleTrack{flex:0 0 auto;width:26px;height:14px;border-radius:99px;background:#2A2A31;border:1px solid var(--line2);position:relative;transition:background .18s ease,border-color .18s ease}
+.toggleThumb{position:absolute;top:1px;left:1px;width:10px;height:10px;border-radius:50%;background:var(--mut2);transition:transform .18s cubic-bezier(.22,1,.36,1),background .18s ease}
+.toggleRow input:checked + .toggleTrack{background:linear-gradient(180deg,var(--accent-from),var(--accent-to));border-color:transparent}
+.toggleRow input:checked + .toggleTrack .toggleThumb{transform:translateX(12px);background:#fff}
+.toggleRow input:focus-visible + .toggleTrack{outline:2px solid rgba(96,165,250,.75);outline-offset:2px}
+.toggleLabel{font-size:9.5px;color:var(--mut2)}
+.hidden{display:none!important}
+.sec.stop{color:var(--err);border-color:rgba(248,113,113,.32)}
+.sec.stop:hover:not(:disabled){background:rgba(248,113,113,.09);color:var(--err)}
+.stopWide{width:100%}
+.needOverlay{position:fixed;top:42px;left:0;right:0;bottom:0;background:var(--panel-bg);z-index:40;display:flex;flex-direction:column;padding:8px 12px 10px}
+.noHead{display:flex;align-items:center;gap:8px;padding-bottom:7px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.noHead .title{flex:1}
+.needList{flex:1 1 auto;overflow:auto;padding:8px 2px 4px 0;display:flex;flex-direction:column;gap:8px}
+.noCard{background:var(--card-grad);border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 9px;box-shadow:var(--spec)}
+.candList{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.candRow{display:block;width:100%;text-align:left;background:rgba(15,15,18,.6);border:1px solid var(--line);border-radius:7px;padding:6px 7px;cursor:pointer}
+.candRow:hover{border-color:rgba(96,165,250,.45);background:rgba(59,130,246,.09)}
+.candName{display:block;font-size:10.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.candPath{display:block;font:8.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.noActions{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.noActions .tiny{flex:1 1 auto;height:26px;font-size:10px}
+.tiny.dim{color:var(--mut);border-color:var(--line);background:transparent}
+.tiny.dim:hover:not(:disabled){background:rgba(255,255,255,.05);color:var(--mut2)}
+.toggleRow:hover .toggleLabel{color:var(--txt)}
+
+/* ---------- listas ---------- */
+.list{max-height:130px;overflow:auto;padding-right:2px}
+.list.compact{max-height:100px}
+.empty{font-size:9.5px;color:var(--mut);padding:3px 0;line-height:1.35}
+.divider{height:1px;background:var(--line);margin:6px 0}
+.subhead{font-size:8.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:2px 0 3px}
+.item{border-top:1px solid var(--line);padding:5px 0 6px}
+.item:first-child{border-top:0;padding-top:1px}
+.itemHead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.fname{font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tag{flex:0 0 auto;font:8.5px var(--mono);border-radius:99px;padding:1px 5px;border:1px solid var(--line);color:var(--mut)}
+.tag.blue{color:var(--accent-3);border-color:rgba(96,165,250,.3)}
+.tag.warn{color:var(--warn);border-color:rgba(251,191,36,.3)}
+.tag.ok{color:var(--ok);border-color:rgba(52,211,153,.3)}
+.meta{font-size:9.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path{font:8.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;opacity:.85}
+.item .bar{height:5px;margin-top:4px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent-from),var(--accent-to));transition:width .22s ease;border-radius:99px}
+.indet{position:relative}
+.indet .fill{width:34%!important;animation:slide 1.15s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-34%}100%{margin-left:100%}}
+.qrow{display:grid;grid-template-columns:32px minmax(0,1fr);gap:6px;border-top:1px solid var(--line);padding:4px 0;align-items:center}
+.qrow:first-child{border-top:0;padding-top:0}
+.qtype{font:8.5px var(--mono);color:var(--mut2);border:1px solid var(--line);border-radius:4px;padding:1px 2px;text-align:center;background:rgba(15,15,18,.45)}
+.qtxt{min-width:0}
+.qname{font-size:9.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qpath{font:8.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+
+/* ---------- pendencias ---------- */
+.need{border-left:2px solid var(--warn);padding-left:7px}
+.needReason{font-size:9.5px;color:var(--warn);margin-top:2px;line-height:1.3}
+.needActions{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:5px;margin-top:5px}
+select{
+  width:100%;min-width:0;background:var(--well);border:1px solid var(--line);
+  color:var(--txt);border-radius:6px;padding:4px;font-size:9.5px;
+}
+.tiny{
+  height:23px;border-radius:6px;border:1px solid rgba(96,165,250,.3);
+  color:var(--accent-3);background:var(--accent-soft);font-size:9.5px;
+}
+.tiny:hover:not(:disabled){background:rgba(59,130,246,.2)}
+.more{font:8.5px var(--mono);color:var(--mut);padding-top:4px}
+.moreBtn{width:100%;margin-top:5px}
+
+/* ---------- log ---------- */
+details{flex:0 0 auto}
+summary{list-style:none;cursor:pointer;font-size:9.5px;color:var(--mut);padding:1px 2px 4px;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";margin-right:5px;color:var(--mut)}
+details[open] summary:before{content:"▾"}
+.log{
+  background:var(--well);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:6px 7px;height:110px;overflow:auto;font:9px/1.5 var(--mono);
+}
+.logline{white-space:pre-wrap;word-break:break-word;color:var(--mut2)}
+.lok{color:var(--ok)}
+.lwarn{color:var(--warn)}
+.lerr{color:var(--err)}
+.lmute{color:var(--mut)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24)}
+
+@media (max-width:345px){
+  .content{padding-left:9px;padding-right:9px}
+  .head{padding-left:9px;padding-right:9px}
+  .pill{max-width:100px}
+  .stats{gap:3px}
+  .stat{padding:3px}
+  .num{font-size:18px}
+  .lab{font-size:7.5px}
+  .needActions{grid-template-columns:1fr}
+  .tiny{height:25px}
+  .sec{font-size:8.5px}
+}
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="brand">
+    <img class="logo" src="img/logo.png" alt="">
+    <span class="name">Relinker</span>
+    <span class="ver">1.0.0</span>
+  </div>
+  <div class="statusWrap">
+    <span id="helperDot" class="dot" title="Estado do helper Python"></span>
+    <span id="st" class="pill">iniciando</span>
+  </div>
+</header>
+<main class="content">
+  <section class="card" aria-live="polite">
+    <div class="cardHead">
+      <div class="title">Projeto</div>
+      <div id="scanInfo" class="badge">sem varredura</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="nOff">0</div><div class="lab">offline</div></div>
+      <div class="stat ok"><div class="num" id="nDone">0</div><div class="lab">ok</div></div>
+      <div class="stat warn"><div class="num" id="nPend">0</div><div class="lab">pend.</div></div>
+      <div class="stat err"><div class="num" id="nFail">0</div><div class="lab">falhas</div></div>
+      <div class="stat blue"><div class="num" id="nDl">0</div><div class="lab">downl.</div></div>
+      <div class="stat"><div class="num" id="nQueue">0</div><div class="lab">fila</div></div>
+    </div>
+    <div class="progressMeta"><span id="progressLabel">Nenhum item analisado</span><strong id="progressPct">0%</strong></div>
+    <div class="bar bigBar" id="allBarWrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Azul: relinkado · listrado: em andamento · amarelo: pendente · vermelho: falha">
+      <div id="doneBar" class="seg doneSeg"></div>
+      <div id="activeBar" class="seg activeSeg"></div>
+      <div id="pendBar" class="seg pendSeg"></div>
+      <div id="failBar" class="seg failSeg"></div>
+    </div>
+    <div class="stageRow">
+      <div class="stage" id="stage">Iniciando helper Python...</div>
+      <div class="steps" aria-hidden="true">
+        <div class="step" id="stepScan"><span class="stepDot"></span><span>busca</span></div>
+        <div class="step" id="stepDownload"><span class="stepDot"></span><span>downl.</span></div>
+        <div class="step" id="stepRelink"><span class="stepDot"></span><span>relink</span></div>
+        <div class="step" id="stepDone"><span class="stepDot"></span><span>fim</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="actions" aria-label="Controles">
+    <div class="scopeRow">
+      <select id="scanScope" title="Escolha se a busca cobre so o projeto ativo ou todos os projetos abertos no Premiere">
+        <option value="all" selected>Todos os projetos abertos</option>
+        <option value="active">Somente o projeto ativo</option>
+      </select>
+      <span id="updateBadge" class="badge hidden" title="Existe uma atualizacao do Relinker">atualizacao</span>
+    </div>
+    <button class="main" id="go">Relinkar projeto</button>
+    <div class="actionGrid">
+      <button class="sec" id="pauseRelink" title="Pausa novos relinks; a operação em curso termina">Pausar relink</button>
+      <button class="sec" id="pauseDownloads" title="Pausa novos downloads; arquivos já ativos terminam">Pausar downloads</button>
+      <button class="sec" id="retry" title="Recoloca falhas de download e relink na fila">Repetir</button>
+      <button class="sec" id="addFolder" title="Escaneia uma pasta adicional apenas para os itens pendentes">+ Pasta</button>
+    </div>
+    <button class="sec stop stopWide" id="stopAll" title="Para tudo: cancela varredura, downloads e relinks pendentes. Itens interrompidos podem ser retomados com Repetir">Parar tudo</button>
+    <label class="toggleRow" title="Quando ligado, o Relinker salva cada projeto modificado assim que o trabalho automatico termina">
+      <input type="checkbox" id="saveToggle">
+      <span class="toggleTrack"><span class="toggleThumb"></span></span>
+      <span class="toggleLabel">Salvar projetos ao final</span>
+    </label>
+    <div class="hint" id="hint">A pausa segura a fila; o protocolo atual não pausa bytes de um arquivo já ativo.</div>
+  </section>
+
+  <section class="card">
+    <div class="cardHead">
+      <div class="title">Atividade</div>
+      <div class="headBadges">
+        <span id="nowCount" class="badge">0 ativos</span>
+        <span id="qCounts" class="badge">0 downloads · 0 relinks</span>
+      </div>
+    </div>
+    <div id="now" class="list compact"><div class="empty">Nenhum processo ativo.</div></div>
+    <div class="divider"></div>
+    <div class="subhead">Fila</div>
+    <div id="queue" class="list compact"><div class="empty">Fila vazia.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="cardHead">
+      <div class="title">Pendências</div>
+      <div class="headBadges"><span id="needCount" class="badge">0</span><button class="tiny" id="openNeeds" title="Abrir central de resolucao de pendencias" style="height:19px;font-size:9px">Revisar</button></div>
+    </div>
+    <div id="needs" class="list"><div class="empty">Nenhuma pendência. O processo automático não espera por esta lista.</div></div>
+  </section>
+
+  <details>
+    <summary>Logs e detalhes técnicos</summary>
+    <div class="log" id="log" aria-live="polite"></div>
+  </details>
+<div id="needOverlay" class="needOverlay hidden">
+  <div class="noHead">
+    <button class="tiny" id="needBack" style="flex:0 0 auto">← Voltar</button>
+    <span class="title">Resolver pendências</span>
+    <span id="needOverlayCount" class="badge">0</span>
+  </div>
+  <div id="needList" class="needList"></div>
+</div>
+</main>
+<script src="js/update.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9 *python-embed/python.exe
+0f9857ffdfe010fe6b99328d58c2e3c7472ce75f336bf9c2ad9bd5bca3bce700 *python-embed/python314.dll
+dc2e711a46504830062ac1afede1f8ee08c1e21399b6c30d7d38cf907c35bcf5 *zxpsign/ZXPSignCmd.exe

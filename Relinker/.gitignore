@@ -1,0 +1,4 @@
+release/
+_backups/
+__pycache__/
+*.pyc
