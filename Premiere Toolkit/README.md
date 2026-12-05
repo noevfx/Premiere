@@ -6,9 +6,9 @@ remocao de tracks vazias.
 ## Estrutura da pasta
 
 ```
-../release/Premiere Toolkit/v1.0.3/
-  Premiere Toolkit 1.0.3 (Windows).zip   <- pronto para enviar
-  Premiere Toolkit 1.0.3 (Mac).zip       <- pronto para enviar
+../release/Premiere Toolkit/v1.0.4/
+  Premiere Toolkit 1.0.4 (Windows).zip   <- pronto para enviar
+  Premiere Toolkit 1.0.4 (Mac).zip       <- pronto para enviar
 README.md
 plugin/       fontes do painel (manifest, html, css, src/, helpers/)
 install/      instaladores das duas plataformas
@@ -266,6 +266,10 @@ Pela regra estrutural eles se qualificam; se incomodar, o corte seria por
 duracao ou por nome.
 
 ## Changelog
+
+v1.0.4
+
+- Interface alinhada integralmente ao sistema visual e mecanico do **A2R Link v0.2.0** (fundo grafite-zinco `#18181B` com luz ambiente superior, cartoes `#232329 -> #1D1D22`, botao principal `#3B82F6 -> #2563EB`, cabecalho com marca e popover de atualizacao e chaves deslizantes por mola `.sw-track` / `.sw-thumb`).
 
 v1.0.3
 

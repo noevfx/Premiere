@@ -76,9 +76,14 @@
 
   function status(msg, kind) {
     var el = $("status");
-    if (!el) return;
-    el.textContent = msg || "";
-    el.className = "status" + (kind ? " " + kind : "");
+    var wrap = $("statusWrap");
+    if (el) {
+      el.textContent = msg || "";
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+    if (wrap) {
+      wrap.className = "cartao-st" + (kind ? " " + kind : "");
+    }
   }
 
   function setBusy(v) {
@@ -417,10 +422,11 @@
     setText("updMsg", msg);
     setClass($("btnUpdApply"), "hidden", !showBtn);
     setClass($("updCard"), "hidden", false);
+    setClass($("btnUpdBell"), "hidden", false);
   }
 
   async function syncVersionLabel() {
-    setText("verNum", PT.VERSION || "1.0.2");
+    setText("verNum", PT.VERSION || "1.0.4");
     if (PT.update && PT.update.readInstalledVersion) {
       try {
         var realVer = await PT.update.readInstalledVersion();
@@ -458,6 +464,11 @@
 
   on($("btnCheckUpd"), function () {
     if (!busy && !updBusy) checkUpdates(true);
+  });
+
+  on($("btnUpdBell"), function () {
+    var c = $("updCard");
+    if (c) setClass(c, "hidden", !c.classList.contains("hidden"));
   });
 
   on($("btnUpdClose"), function () {
