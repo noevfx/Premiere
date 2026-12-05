@@ -109,7 +109,7 @@ PT.update = (function () {
     if (typeof fetch === "function") {
       try {
         var res = await fetch(REPO_API, {
-          headers: { "Accept": "application/vnd.github+json" },
+          headers: { "Accept": "application/vnd.github+json", "User-Agent": "NoeVFX-PremiereToolkit" },
         });
         if (res && res.ok) {
           var data = await res.json();

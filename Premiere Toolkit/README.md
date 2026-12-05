@@ -6,9 +6,9 @@ remocao de tracks vazias.
 ## Estrutura da pasta
 
 ```
-../release/Premiere Toolkit/v1.0.4/
-  Premiere Toolkit 1.0.4 (Windows).zip   <- pronto para enviar
-  Premiere Toolkit 1.0.4 (Mac).zip       <- pronto para enviar
+../release/Premiere Toolkit/v1.0.5/
+  Premiere Toolkit 1.0.5 (Windows).zip   <- pronto para enviar
+  Premiere Toolkit 1.0.5 (Mac).zip       <- pronto para enviar
 README.md
 plugin/       fontes do painel (manifest, html, css, src/, helpers/)
 install/      instaladores das duas plataformas
@@ -266,6 +266,10 @@ Pela regra estrutural eles se qualificam; se incomodar, o corte seria por
 duracao ou por nome.
 
 ## Changelog
+
+v1.0.5
+
+- Correcoes visuais especificas para o motor UXP do Premiere: logo em azul solido `#2563EB` (UXP nao renderiza `<linearGradient>` em SVG), cantos limpos nas pilulas `v1.0.5` e `selected` (`border-radius: 6px`), chaves deslizantes nitidas sem gradiente e `User-Agent` explicito na checagem de atualizacao.
 
 v1.0.4
 

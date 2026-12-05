@@ -9,7 +9,7 @@
  * Carrega antes de todos os outros modulos (prefixo 05).
  */
 var PT = PT || {};
-PT.VERSION = "1.0.4";
+PT.VERSION = "1.0.5";
 PT.env = (function () {
   "use strict";
 

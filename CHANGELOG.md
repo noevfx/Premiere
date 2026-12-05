@@ -6,12 +6,15 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 
 | Produto | Versão | Tipo | Pacote |
 | :--- | :--- | :--- | :--- |
-| Premiere Toolkit | 1.0.4 | painel UXP | `release/Premiere Toolkit/v1.0.4/` (Windows e Mac) |
+| Premiere Toolkit | 1.0.5 | painel UXP | `release/Premiere Toolkit/v1.0.5/` (Windows e Mac) |
 | Premiere MCP | 1.0.4 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.4/` |
 
 ---
 
 ## Premiere Toolkit
+
+### [1.0.5] — 2026-12-05
+- **Correções de renderização UXP:** logo em azul sólido `#2563EB` (evitando fallback preto de `<linearGradient>` no UXP), pílulas `v1.0.5` e `selected` com raio compatível (sem cantos mordidos), chaves deslizantes limpas e `User-Agent` explícito na consulta ao GitHub.
 
 ### [1.0.4] — 2026-12-04
 - **Alinhamento visual e mecânico com o A2R Link v0.2.0:** superfícies em grafite-zinco `#18181B` com luz ambiente superior, cartões `#232329 → #1D1D22`, botão principal `#3B82F6 → #2563EB`, cabeçalho com marca + popover de atualização e chaves deslizantes por mola (`.sw-track` / `.sw-thumb`).

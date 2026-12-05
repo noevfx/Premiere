@@ -99,10 +99,10 @@ body {
   font-size: 10px;
   font-weight: 500;
   color: var(--text-muted);
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-sub);
-  padding: 1.5px 6px;
-  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -293,8 +293,8 @@ body {
   font-weight: 500;
   background-color: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
-  padding: 2.5px 8px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 6px;
   color: var(--text-sec);
 }
 .escopo .bola {
@@ -445,36 +445,35 @@ body {
 
 .opt.warn .hint { color: var(--amber); }
 
-/* Trilha deslizante (.sw-track / .sw-thumb com mola --spring) */
+/* Chave deslizante limpa e nítida para Adobe UXP (sem gradiente nem raio > altura/2) */
 .sw-track {
   position: relative;
-  width: 40px;
-  height: 22px;
-  flex: 0 0 40px;
-  border-radius: 11px;
+  width: 36px;
+  height: 20px;
+  flex: 0 0 36px;
+  border-radius: 10px;
   background-color: var(--well-bg);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  transition: background-color 200ms ease, border-color 200ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 .sw-thumb {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
   background-color: var(--text-muted);
   transform: translateX(0px);
-  transition: transform 240ms var(--spring), background-color 200ms ease;
+  transition: transform 220ms var(--spring), background-color 180ms ease;
 }
 .opt.on .sw-track {
-  background-color: var(--accent-to);
-  background-image: linear-gradient(180deg, var(--accent-from) 0%, var(--accent-to) 100%);
-  border-color: rgba(255, 255, 255, 0.24);
+  background-color: #2563EB;
+  border-color: #3B82F6;
 }
 .opt.on .sw-thumb {
   background-color: #ffffff;
-  transform: translateX(18px);
+  transform: translateX(16px);
 }
 
 /* ---------- cartão de ferramentas da sequência ---------- */

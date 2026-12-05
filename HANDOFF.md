@@ -42,4 +42,4 @@ Como os dois produtos dividem o repositório `noevfx/Premiere`, `/releases/lates
 
 ## Estado (2026-12-04)
 
-- **Premiere Toolkit `1.0.4`** e **Premiere MCP `1.0.4`** alinhados ao sistema visual e mecânico do **A2R Link v0.2.0**, com auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.
+- **Premiere Toolkit `1.0.5`** e **Premiere MCP `1.0.4`** alinhados ao sistema visual e mecânico do **A2R Link v0.2.0**, com auto-atualização via GitHub Releases publicados em `noevfx/Premiere`.
