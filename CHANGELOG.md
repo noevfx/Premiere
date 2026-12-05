@@ -6,12 +6,15 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 
 | Produto | Versão | Tipo | Pacote |
 | :--- | :--- | :--- | :--- |
-| Premiere Toolkit | 1.0.3 | painel UXP | `release/Premiere Toolkit/v1.0.3/` (Windows e Mac) |
-| Premiere MCP | 1.0.3 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.3/` |
+| Premiere Toolkit | 1.0.4 | painel UXP | `release/Premiere Toolkit/v1.0.4/` (Windows e Mac) |
+| Premiere MCP | 1.0.4 | servidor MCP + painel CEP + skill | `release/Premiere MCP/v1.0.4/` |
 
 ---
 
 ## Premiere Toolkit
+
+### [1.0.4] — 2026-12-04
+- **Alinhamento visual e mecânico com o A2R Link v0.2.0:** superfícies em grafite-zinco `#18181B` com luz ambiente superior, cartões `#232329 → #1D1D22`, botão principal `#3B82F6 → #2563EB`, cabeçalho com marca + popover de atualização e chaves deslizantes por mola (`.sw-track` / `.sw-thumb`).
 
 ### [1.0.3] — 2026-12-04
 - **Compatibilidade de nomes no GitHub Releases:** o auto-atualizador agora aceita tanto o nome original do pacote (`Premiere Toolkit X.Y.Z (Windows).zip` / `(Mac).zip`) quanto o nome normalizado com pontos gerado pela API do GitHub Releases (`Premiere.Toolkit.X.Y.Z.Windows.zip` / `.Mac.zip`).
@@ -31,6 +34,9 @@ Versionamento semântico **por produto**. Cada versão fica em `release/<Produto
 ---
 
 ## Premiere MCP
+
+### [1.0.4] — 2026-12-04
+- **Alinhamento visual e console estilo A2R Link v0.2.0:** cabeçalho com marca, pílula com pulso esmeralda, cartão de contexto `127.0.0.1:47300` com barra luminosa, popover de atualização e terminal `#111114` com etiquetas coloridas (`DONE`, `RUN`, `ERR`, `INFO`), contador e botão **Copiar**.
 
 ### [1.0.3] — 2026-12-04
 - **Correção do instalador do servidor MCP:** `package-lock.json` regerado com caminhos relativos portáteis (o lockfile original trazia caminhos absolutos da máquina de origem e fazia `npm ci` falhar fora do diretório de dev) + fallback automático para `npm install` nos instaladores PC e MAC.

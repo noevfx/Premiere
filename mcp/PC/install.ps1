@@ -1,4 +1,4 @@
-# Premiere MCP 1.0.3 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
+# Premiere MCP 1.0.4 - installer. -Part panel = extensao do Premiere; -Part agents = MCP + skill nos agentes
 param([ValidateSet('all','panel','agents')][string]$Part = 'all')
 # 1) CEP panel  2) MCP server  3) Claude Code + Codex registration  4) agent skill
 $ErrorActionPreference = 'Stop'

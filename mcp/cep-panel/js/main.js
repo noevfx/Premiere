@@ -11,7 +11,7 @@
   var cp = require("child_process");
 
   var PORT = 47300;
-  var PANEL_VERSION = "1.0.3";
+  var PANEL_VERSION = "1.0.4";
   var WIN = process.platform === "win32";
   var DIR = WIN
     ? path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "prmcp")
@@ -24,24 +24,70 @@
   var stateEl = document.getElementById("state");
   var stateTxt = document.getElementById("stateTxt");
   var logEl = document.getElementById("log");
+  var logConta = document.getElementById("logConta");
+  var bCopiaLog = document.getElementById("bCopiaLog");
+  var bCopiaLogTxt = document.getElementById("bCopiaLogTxt");
   var verEl = document.getElementById("ver");
   var updBtn = document.getElementById("updBtn");
   var updBox = document.getElementById("updBox");
+  var updRot = document.getElementById("updRot");
   var updTxt = document.getElementById("updTxt");
   var updMini = document.getElementById("updMini");
   var bUpd = document.getElementById("bUpd");
 
+  var logRaw = "";
+  var logCount = 0;
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function logTag(cls) {
+    if (cls === "ok") return ["done", "DONE"];
+    if (cls === "busy") return ["warn", "RUN"];
+    if (cls === "err") return ["erro", "ERR"];
+    return ["info", "INFO"];
+  }
+
   function log(msg, cls) {
+    var stamp = new Date().toLocaleTimeString();
+    var line = stamp + "  " + msg;
+    logRaw = line + "\n" + logRaw;
+    logCount++;
+    if (logConta) logConta.textContent = String(logCount);
+
+    var tg = logTag(cls);
     var d = document.createElement("div");
-    if (cls) d.className = cls;
-    d.textContent = new Date().toLocaleTimeString() + "  " + msg;
+    d.className = "reg";
+    d.innerHTML = '<span class="tag tag-' + tg[0] + '">' + tg[1] + "</span><span>" + esc(line) + "</span>";
     logEl.insertBefore(d, logEl.firstChild);
     while (logEl.childNodes.length > 60) logEl.removeChild(logEl.lastChild);
   }
 
   function setState(t, c) {
     if (stateTxt) stateTxt.textContent = t;
-    stateEl.className = c || "";
+    stateEl.className = "pilula" + (c ? " " + c : "");
+  }
+
+  if (bCopiaLog) {
+    bCopiaLog.onclick = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = logRaw.trim();
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        bCopiaLog.className = "copia-log copiado";
+        if (bCopiaLogTxt) bCopiaLogTxt.textContent = "Copiado";
+        setTimeout(function () {
+          bCopiaLog.className = "copia-log";
+          if (bCopiaLogTxt) bCopiaLogTxt.textContent = "Copiar";
+        }, 1500);
+      } catch (e) {}
+    };
   }
 
   fs.mkdirSync(DIR, { recursive: true });
@@ -113,7 +159,7 @@
   server.on("error", function (e) { setState("erro: " + e.message, "err"); });
   server.listen(PORT, "127.0.0.1", function () {
     setState("aguardando", "ok");
-    log("ouvindo 127.0.0.1:" + PORT);
+    log("ouvindo 127.0.0.1:" + PORT, "info");
   });
 
   // ---------------- auto-atualizacao (GitHub Releases) ----------------
@@ -215,13 +261,16 @@
         if (!info) throw new Error("resposta invalida");
         updInfo = info;
         if (info.newer && info.canApply) {
-          updTxt.textContent = "Nova versao v" + info.latest + " disponivel";
+          if (updRot) updRot.textContent = "Nova versao v" + info.latest + " (sua: v" + currentVer + ")";
+          updTxt.textContent = "Atualizacao disponivel para painel e servidor MCP.";
           updMini.textContent = "";
           bUpd.classList.remove("oculto");
           updBtn.classList.remove("oculto");
           updBtn.title = "Nova versao v" + info.latest + " disponivel";
-          updBox.classList.remove("oculto");
-          if (manual) log("nova versao disponivel: v" + info.latest, "ok");
+          if (manual) {
+            updBox.classList.remove("oculto");
+            log("nova versao disponivel: v" + info.latest, "ok");
+          }
         } else if (manual) {
           log("voce ja esta na versao mais recente (v" + currentVer + ")", "ok");
         }
@@ -314,15 +363,24 @@
         cleanTmp();
         updBusy = false;
         bUpd.disabled = false;
-        bUpd.textContent = "Tentar de novo";
-        updMini.textContent = "Erro: " + e.message;
-        log("falha ao atualizar: " + e.message, "err");
+        bUpd.textContent = "Tentar novamente";
+        updMini.textContent = e.message;
+        log("falha na atualizacao: " + e.message, "err");
       });
   }
 
-  if (verEl) verEl.addEventListener("click", function () { checkUpdates(true); });
-  if (updBtn) updBtn.addEventListener("click", function () { updBox.classList.toggle("oculto"); });
-  if (bUpd) bUpd.addEventListener("click", applyUpdate);
-
+  if (verEl) verEl.onclick = function (ev) { ev.stopPropagation(); checkUpdates(true); };
+  if (updBtn) {
+    updBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      updBox.classList.toggle("oculto");
+    };
+  }
+  document.addEventListener("click", function (ev) {
+    if (updBox && !updBox.contains(ev.target) && ev.target !== updBtn && ev.target !== verEl) {
+      updBox.classList.add("oculto");
+    }
+  });
+  if (bUpd) bUpd.onclick = applyUpdate;
   setTimeout(function () { checkUpdates(false); }, 1800);
 })();

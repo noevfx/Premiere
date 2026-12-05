@@ -1,5 +1,5 @@
 #!/bin/bash
-# Premiere MCP 1.0.3 - macOS installer. install.sh panel | agents
+# Premiere MCP 1.0.4 - macOS installer. install.sh panel | agents
 set -e
 PART="${1:-all}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
