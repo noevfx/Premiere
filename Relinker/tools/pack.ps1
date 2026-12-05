@@ -182,6 +182,11 @@ foreach ($p in $payloads) {
 }
 $entries += [pscustomobject]@{ ZipName = "$ExtensionId/.noevfx-install.json"; Bytes = $installManifestBytes }
 $entries += [pscustomobject]@{ ZipName = 'install.ps1'; Bytes = $installBytes }
+$batSource = Join-Path $root 'tools\INSTALAR.bat'
+if (Test-Path -LiteralPath $batSource) {
+  $batBytes = [System.IO.File]::ReadAllBytes($batSource)
+  $entries += [pscustomobject]@{ ZipName = 'INSTALAR.bat'; Bytes = $batBytes }
+}
 $entries += [pscustomobject]@{ ZipName = 'LEIA-ME.txt'; Bytes = $readmeBytes }
 $entries = Sort-ObjectsOrdinal -Items $entries -Property ZipName
 
